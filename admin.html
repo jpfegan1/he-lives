@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — He Lives</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --card: #1a2332;
+      --text: #e8e6e3;
+      --accent: #c9a227;
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 2rem 1rem;
+      text-align: center;
+    }
+    .login, .dashboard { max-width: 900px; margin: 0 auto; }
+    input, button {
+      font-size: 1rem;
+      padding: 0.6rem 1rem;
+      margin: 0.5rem;
+      border-radius: 6px;
+      border: 1px solid #2a3544;
+      background: #151c27;
+      color: var(--text);
+    }
+    button {
+      background: var(--accent);
+      color: #0f1419;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    .tile {
+      background: var(--card);
+      border: 1px solid #2a3544;
+      border-radius: 10px;
+      padding: 1.5rem 1rem;
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.2s;
+    }
+    .tile:hover { border-color: var(--accent); }
+    .tile h3 { margin: 0 0 0.5rem; color: var(--accent); font-size: 1.1rem; }
+    .tile p { margin: 0; font-size: 0.85rem; opacity: 0.8; }
+    #dashboard { display: none; }
+    a.back { color: #888; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div id="login" class="login">
+    <h1>Admin Login</h1>
+    <p>Private access only.</p>
+    <input type="password" id="pw" placeholder="Password" autofocus>
+    <button onclick="check()">Enter</button>
+    <p id="msg" style="color:#c94c4c; min-height:1.2em;"></p>
+    <p><a class="back" href="index.html">← Back to site</a></p>
+  </div>
+
+  <div id="dashboard" class="dashboard">
+    <h1>Apps Dashboard</h1>
+    <p>All personal apps (not listed on the public site).</p>
+    <div class="tiles" id="tiles"></div>
+    <p style="margin-top:2rem;"><a class="back" href="index.html">← Back to public site</a></p>
+  </div>
+
+  <script>
+    // Change this password. It is stored only in the page (client-side).
+    const PASSWORD = "change-me";
+
+    const apps = [
+      { name: "Fireside Kitchen", desc: "Cooking & meal planning", url: "https://provisions.tailf81d25.ts.net" },
+      { name: "Solas", desc: "Solar & heat pump", url: "#" },
+      { name: "Farmhand", desc: "Farm management", url: "#" },
+      { name: "Keep the Crown", desc: "Tower defense game", url: "https://crowngames92.itch.io/keep-the-crown" },
+      { name: "Keep Track", desc: "Subscription tracker", url: "https://keeptrack.davidfegan.com" },
+      { name: "News Desk", desc: "News app", url: "#" },
+      { name: "Fastnet Weather", desc: "Local weather", url: "#" },
+      { name: "Be Still", desc: "Christian meditation", url: "#" },
+      { name: "Green Shore", desc: "Game", url: "#" },
+      { name: "Insights AI", desc: "Server insights", url: "#" },
+      { name: "Shardlands", desc: "Strategy game", url: "#" },
+      { name: "Worship Music", desc: "Worship app", url: "#" },
+      { name: "GiftMind", desc: "Gift ideas", url: "#" },
+      { name: "Everyday Budget", desc: "Ledger", url: "#" },
+      { name: "Election Desk", desc: "Election app", url: "#" }
+    ];
+
+    function check() {
+      const entered = document.getElementById("pw").value;
+      if (entered === PASSWORD) {
+        document.getElementById("login").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        renderTiles();
+      } else {
+        document.getElementById("msg").textContent = "Incorrect password.";
+      }
+    }
+
+    function renderTiles() {
+      const container = document.getElementById("tiles");
+      container.innerHTML = apps.map(app => `
+        <a class="tile" href="${app.url}" target="_blank" rel="noopener">
+          <h3>${app.name}</h3>
+          <p>${app.desc}</p>
+        </a>
+      `).join("");
+    }
+
+    document.getElementById("pw").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") check();
+    });
+  </script>
+</body>
+</html>
