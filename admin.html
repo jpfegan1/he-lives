@@ -10,6 +10,7 @@
       --card: #1a2332;
       --text: #e8e6e3;
       --accent: #c9a227;
+      --muted: #8a939e;
     }
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -17,9 +18,8 @@
       color: var(--text);
       margin: 0;
       padding: 2rem 1rem;
-      text-align: center;
     }
-    .login, .dashboard { max-width: 900px; margin: 0 auto; }
+    .login, .dashboard { max-width: 1000px; margin: 0 auto; }
     input, button {
       font-size: 1rem;
       padding: 0.6rem 1rem;
@@ -36,6 +36,10 @@
       font-weight: 600;
       cursor: pointer;
     }
+    button.secondary {
+      background: #2a3544;
+      color: var(--text);
+    }
     .tiles {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -47,15 +51,31 @@
       border: 1px solid #2a3544;
       border-radius: 10px;
       padding: 1.5rem 1rem;
-      text-decoration: none;
-      color: var(--text);
-      transition: border-color 0.2s;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.2s, transform 0.1s;
     }
-    .tile:hover { border-color: var(--accent); }
+    .tile:hover { border-color: var(--accent); transform: translateY(-2px); }
     .tile h3 { margin: 0 0 0.5rem; color: var(--accent); font-size: 1.1rem; }
     .tile p { margin: 0; font-size: 0.85rem; opacity: 0.8; }
     #dashboard { display: none; }
-    a.back { color: #888; font-size: 0.9rem; }
+    a.back { color: #888; font-size: 0.9rem; text-decoration: none; }
+    .detail {
+      display: none;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-top: 1rem;
+      text-align: left;
+      border: 1px solid #2a3544;
+    }
+    .detail h2 { color: var(--accent); margin-top: 0; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin: 0.3rem 0; }
+    .section { margin: 1.2rem 0; }
+    .section h3 { font-size: 1rem; margin-bottom: 0.4rem; color: var(--text); }
+    .status-good { color: #4caf50; }
+    .status-warn { color: #ff9800; }
+    .actions { margin-top: 1.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -70,31 +90,166 @@
 
   <div id="dashboard" class="dashboard">
     <h1>Apps Dashboard</h1>
-    <p>All personal apps (not listed on the public site).</p>
+    <p>Click any app for details, status, and settings. Stays on this page.</p>
     <div class="tiles" id="tiles"></div>
-    <p style="margin-top:2rem;"><a class="back" href="index.html">← Back to public site</a></p>
+    <div id="detail" class="detail"></div>
+    <p style="margin-top:2rem; text-align:center;"><a class="back" href="index.html">← Back to public site</a></p>
   </div>
 
   <script>
-    // Change this password. It is stored only in the page (client-side).
     const PASSWORD = "J512geji-36wejsy!)5";
 
     const apps = [
-      { name: "Fireside Kitchen", desc: "Cooking & meal planning", url: "https://provisions.tailf81d25.ts.net" },
-      { name: "Solas", desc: "Solar & heat pump", url: "#" },
-      { name: "Farmhand", desc: "Farm management", url: "#" },
-      { name: "Keep the Crown", desc: "Tower defense game", url: "https://crowngames92.itch.io/keep-the-crown" },
-      { name: "Keep Track", desc: "Subscription tracker", url: "https://keeptrack.davidfegan.com" },
-      { name: "News Desk", desc: "News app", url: "#" },
-      { name: "Fastnet Weather", desc: "Local weather", url: "#" },
-      { name: "Be Still", desc: "Christian meditation", url: "#" },
-      { name: "Green Shore", desc: "Game", url: "#" },
-      { name: "Insights AI", desc: "Server insights", url: "#" },
-      { name: "Shardlands", desc: "Strategy game", url: "#" },
-      { name: "Worship Music", desc: "Worship app", url: "#" },
-      { name: "GiftMind", desc: "Gift ideas", url: "#" },
-      { name: "Everyday Budget", desc: "Ledger", url: "#" },
-      { name: "Election Desk", desc: "Election app", url: "#" }
+      {
+        name: "Hold the Crown",
+        desc: "Medieval tower defense",
+        type: "iOS App Store + itch.io",
+        url: "https://crowngames92.itch.io/keep-the-crown",
+        status: "Uploaded to App Store Connect. Processing or ready for review.",
+        statusClass: "status-good",
+        traffic: "Check App Store Connect for downloads and impressions. Ads via AdMob — check AdMob console for revenue.",
+        notes: "Bundle ID: dev.is-a.he-lives.holdthecrown. SKU: holdthecrown-001. Contains optional ads."
+      },
+      {
+        name: "Green Shore",
+        desc: "1847 Irish emigrant journey",
+        type: "iOS App Store",
+        url: "#",
+        status: "Uploaded to App Store Connect. Processing or ready for review.",
+        statusClass: "status-good",
+        traffic: "Check App Store Connect for downloads. Ads revenue in AdMob if enabled.",
+        notes: "Bundle ID: dev.is-a.he-lives.greenshore. Art and narration rights confirmed."
+      },
+      {
+        name: "Shardlands Board Game",
+        desc: "Turn-based island strategy",
+        type: "iOS App Store + web",
+        url: "#",
+        status: "Uploaded to App Store Connect. Processing or ready for review.",
+        statusClass: "status-good",
+        traffic: "Online play needs the server. Check App Store Connect for downloads. No ads.",
+        notes: "Test account: username ‘test’. Bundle ID: dev.is-a.he-lives.shardlands."
+      },
+      {
+        name: "Fireside Kitchen",
+        desc: "Cooking & meal planning",
+        type: "Web (Tailscale)",
+        url: "https://provisions.tailf81d25.ts.net",
+        status: "Hosted on home server (p8). Check if tunnel is up.",
+        statusClass: "status-warn",
+        traffic: "Local / Tailscale only — no public traffic stats yet.",
+        notes: "Previously Provisions. Private access."
+      },
+      {
+        name: "Keep Track",
+        desc: "Subscription tracker",
+        type: "Web + iOS",
+        url: "https://keeptrack.davidfegan.com",
+        status: "Personal version on p8. Online version on Cloudflare.",
+        statusClass: "status-good",
+        traffic: "Check server logs or Insights AI for usage.",
+        notes: "Personal data stays on home server."
+      },
+      {
+        name: "Solas",
+        desc: "Solar & heat pump",
+        type: "Web",
+        url: "#",
+        status: "On home server. Check Insights AI or p8 status.",
+        statusClass: "status-warn",
+        traffic: "No public analytics yet.",
+        notes: "Home energy monitoring."
+      },
+      {
+        name: "Farmhand",
+        desc: "Farm management",
+        type: "Web",
+        url: "#",
+        status: "In development / on server.",
+        statusClass: "status-warn",
+        traffic: "No public traffic.",
+        notes: "Manual entry first."
+      },
+      {
+        name: "News Desk",
+        desc: "News app",
+        type: "Web",
+        url: "#",
+        status: "On home server.",
+        statusClass: "status-warn",
+        traffic: "Check Insights AI.",
+        notes: ""
+      },
+      {
+        name: "Fastnet Weather",
+        desc: "Local weather",
+        type: "Web",
+        url: "#",
+        status: "On home server.",
+        statusClass: "status-warn",
+        traffic: "Local use.",
+        notes: ""
+      },
+      {
+        name: "Be Still",
+        desc: "Christian meditation",
+        type: "Web",
+        url: "#",
+        status: "On home server.",
+        statusClass: "status-warn",
+        traffic: "No public stats.",
+        notes: ""
+      },
+      {
+        name: "Insights AI",
+        desc: "Server insights",
+        type: "Web (private)",
+        url: "#",
+        status: "Running on p8. Paul-only.",
+        statusClass: "status-good",
+        traffic: "Internal only.",
+        notes: "Watches other apps."
+      },
+      {
+        name: "Worship Music",
+        desc: "Worship app",
+        type: "Web",
+        url: "#",
+        status: "In development.",
+        statusClass: "status-warn",
+        traffic: "None yet.",
+        notes: ""
+      },
+      {
+        name: "GiftMind",
+        desc: "Gift ideas",
+        type: "Web + iOS",
+        url: "#",
+        status: "On home server + App Store version.",
+        statusClass: "status-good",
+        traffic: "Check App Store Connect if published.",
+        notes: "No user data in App Store build."
+      },
+      {
+        name: "Everyday Budget",
+        desc: "Ledger",
+        type: "Web + iOS",
+        url: "#",
+        status: "On home server + App Store version.",
+        statusClass: "status-good",
+        traffic: "Check App Store Connect.",
+        notes: "Privacy page live."
+      },
+      {
+        name: "Election Desk",
+        desc: "Election app",
+        type: "Web + iOS",
+        url: "#",
+        status: "On home server.",
+        statusClass: "status-warn",
+        traffic: "Seasonal.",
+        notes: ""
+      }
     ];
 
     function check() {
@@ -110,12 +265,45 @@
 
     function renderTiles() {
       const container = document.getElementById("tiles");
-      container.innerHTML = apps.map(app => `
-        <a class="tile" href="${app.url}" target="_blank" rel="noopener">
+      container.innerHTML = apps.map((app, i) => `
+        <div class="tile" onclick="showDetail(${i})">
           <h3>${app.name}</h3>
           <p>${app.desc}</p>
-        </a>
+        </div>
       `).join("");
+    }
+
+    function showDetail(index) {
+      const app = apps[index];
+      const detail = document.getElementById("detail");
+      detail.style.display = "block";
+      detail.innerHTML = `
+        <h2>${app.name}</h2>
+        <p class="meta">${app.desc} · ${app.type}</p>
+
+        <div class="section">
+          <h3>Status</h3>
+          <p class="${app.statusClass}">${app.status}</p>
+        </div>
+
+        <div class="section">
+          <h3>Traffic & Visitors</h3>
+          <p>${app.traffic}</p>
+          <p class="meta">Live visitor analytics and real-time traffic are not available on this static site yet. Connect a service (e.g. Plausible, Google Analytics, or server logs via Insights AI) for real numbers.</p>
+        </div>
+
+        ${app.notes ? `<div class="section"><h3>Notes</h3><p>${app.notes}</p></div>` : ""}
+
+        <div class="actions">
+          ${app.url && app.url !== "#" ? `<a href="${app.url}" target="_blank" rel="noopener"><button>Open App</button></a>` : ""}
+          <button class="secondary" onclick="hideDetail()">Back to all apps</button>
+        </div>
+      `;
+      detail.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function hideDetail() {
+      document.getElementById("detail").style.display = "none";
     }
 
     document.getElementById("pw").addEventListener("keypress", function(e) {
