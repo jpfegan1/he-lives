@@ -1,0 +1,45 @@
+{
+  "updated": "2026-12-13T19:40:00Z",
+  "apps": {
+    "Hold the Crown": {
+      "status": "Uploaded to App Store Connect. Check for processing complete.",
+      "statusClass": "status-good",
+      "traffic": "Downloads and impressions: App Store Connect. Ads revenue: AdMob console.",
+      "lastCheck": "2026-12-13"
+    },
+    "Green Shore": {
+      "status": "Uploaded to App Store Connect. Check for processing complete.",
+      "statusClass": "status-good",
+      "traffic": "Downloads: App Store Connect. Ads: AdMob if enabled.",
+      "lastCheck": "2026-12-13"
+    },
+    "Shardlands Board Game": {
+      "status": "Uploaded to App Store Connect. Server must stay online for online play.",
+      "statusClass": "status-good",
+      "traffic": "Downloads: App Store Connect. No ads.",
+      "lastCheck": "2026-12-13"
+    },
+    "Fireside Kitchen": {
+      "status": "Tailscale tunnel on p8. Check if reachable.",
+      "statusClass": "status-warn",
+      "traffic": "Private / Tailscale only.",
+      "lastCheck": "2026-12-13"
+    },
+    "Keep Track": {
+      "status": "Personal on p8 + online Cloudflare version.",
+      "statusClass": "status-good",
+      "traffic": "See Insights AI or server logs.",
+      "lastCheck": "2026-12-13"
+    },
+    "Insights AI": {
+      "status": "Running on p8 (Paul-only).",
+      "statusClass": "status-good",
+      "traffic": "Internal.",
+      "lastCheck": "2026-12-13"
+    }
+  },
+  "siteTraffic": {
+    "note": "Add GoatCounter or Cloudflare Web Analytics for public site visitors.",
+    "script": "Pending setup"
+  }
+}
