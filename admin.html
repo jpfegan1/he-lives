@@ -76,6 +76,7 @@
     .status-good { color: #4caf50; }
     .status-warn { color: #ff9800; }
     .actions { margin-top: 1.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .last-update { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 0.5rem; }
   </style>
 </head>
 <body>
@@ -91,6 +92,7 @@
   <div id="dashboard" class="dashboard">
     <h1>Apps Dashboard</h1>
     <p>Click any app for details, status, and settings. Stays on this page.</p>
+    <p class="last-update" id="lastUpdate">Loading status…</p>
     <div class="tiles" id="tiles"></div>
     <div id="detail" class="detail"></div>
     <p style="margin-top:2rem; text-align:center;"><a class="back" href="index.html">← Back to public site</a></p>
@@ -99,165 +101,57 @@
   <script>
     const PASSWORD = "J512geji-36wejsy!)5";
 
-    const apps = [
-      {
-        name: "Hold the Crown",
-        desc: "Medieval tower defense",
-        type: "iOS App Store + itch.io",
-        url: "https://crowngames92.itch.io/keep-the-crown",
-        status: "Uploaded to App Store Connect. Processing or ready for review.",
-        statusClass: "status-good",
-        traffic: "Check App Store Connect for downloads and impressions. Ads via AdMob — check AdMob console for revenue.",
-        notes: "Bundle ID: dev.is-a.he-lives.holdthecrown. SKU: holdthecrown-001. Contains optional ads."
-      },
-      {
-        name: "Green Shore",
-        desc: "1847 Irish emigrant journey",
-        type: "iOS App Store",
-        url: "#",
-        status: "Uploaded to App Store Connect. Processing or ready for review.",
-        statusClass: "status-good",
-        traffic: "Check App Store Connect for downloads. Ads revenue in AdMob if enabled.",
-        notes: "Bundle ID: dev.is-a.he-lives.greenshore. Art and narration rights confirmed."
-      },
-      {
-        name: "Shardlands Board Game",
-        desc: "Turn-based island strategy",
-        type: "iOS App Store + web",
-        url: "#",
-        status: "Uploaded to App Store Connect. Processing or ready for review.",
-        statusClass: "status-good",
-        traffic: "Online play needs the server. Check App Store Connect for downloads. No ads.",
-        notes: "Test account: username ‘test’. Bundle ID: dev.is-a.he-lives.shardlands."
-      },
-      {
-        name: "Fireside Kitchen",
-        desc: "Cooking & meal planning",
-        type: "Web (Tailscale)",
-        url: "https://provisions.tailf81d25.ts.net",
-        status: "Hosted on home server (p8). Check if tunnel is up.",
-        statusClass: "status-warn",
-        traffic: "Local / Tailscale only — no public traffic stats yet.",
-        notes: "Previously Provisions. Private access."
-      },
-      {
-        name: "Keep Track",
-        desc: "Subscription tracker",
-        type: "Web + iOS",
-        url: "https://keeptrack.davidfegan.com",
-        status: "Personal version on p8. Online version on Cloudflare.",
-        statusClass: "status-good",
-        traffic: "Check server logs or Insights AI for usage.",
-        notes: "Personal data stays on home server."
-      },
-      {
-        name: "Solas",
-        desc: "Solar & heat pump",
-        type: "Web",
-        url: "#",
-        status: "On home server. Check Insights AI or p8 status.",
-        statusClass: "status-warn",
-        traffic: "No public analytics yet.",
-        notes: "Home energy monitoring."
-      },
-      {
-        name: "Farmhand",
-        desc: "Farm management",
-        type: "Web",
-        url: "#",
-        status: "In development / on server.",
-        statusClass: "status-warn",
-        traffic: "No public traffic.",
-        notes: "Manual entry first."
-      },
-      {
-        name: "News Desk",
-        desc: "News app",
-        type: "Web",
-        url: "#",
-        status: "On home server.",
-        statusClass: "status-warn",
-        traffic: "Check Insights AI.",
-        notes: ""
-      },
-      {
-        name: "Fastnet Weather",
-        desc: "Local weather",
-        type: "Web",
-        url: "#",
-        status: "On home server.",
-        statusClass: "status-warn",
-        traffic: "Local use.",
-        notes: ""
-      },
-      {
-        name: "Be Still",
-        desc: "Christian meditation",
-        type: "Web",
-        url: "#",
-        status: "On home server.",
-        statusClass: "status-warn",
-        traffic: "No public stats.",
-        notes: ""
-      },
-      {
-        name: "Insights AI",
-        desc: "Server insights",
-        type: "Web (private)",
-        url: "#",
-        status: "Running on p8. Paul-only.",
-        statusClass: "status-good",
-        traffic: "Internal only.",
-        notes: "Watches other apps."
-      },
-      {
-        name: "Worship Music",
-        desc: "Worship app",
-        type: "Web",
-        url: "#",
-        status: "In development.",
-        statusClass: "status-warn",
-        traffic: "None yet.",
-        notes: ""
-      },
-      {
-        name: "GiftMind",
-        desc: "Gift ideas",
-        type: "Web + iOS",
-        url: "#",
-        status: "On home server + App Store version.",
-        statusClass: "status-good",
-        traffic: "Check App Store Connect if published.",
-        notes: "No user data in App Store build."
-      },
-      {
-        name: "Everyday Budget",
-        desc: "Ledger",
-        type: "Web + iOS",
-        url: "#",
-        status: "On home server + App Store version.",
-        statusClass: "status-good",
-        traffic: "Check App Store Connect.",
-        notes: "Privacy page live."
-      },
-      {
-        name: "Election Desk",
-        desc: "Election app",
-        type: "Web + iOS",
-        url: "#",
-        status: "On home server.",
-        statusClass: "status-warn",
-        traffic: "Seasonal.",
-        notes: ""
-      }
+    let apps = [];
+    let statusData = null;
+
+    const baseApps = [
+      { name: "Hold the Crown", desc: "Medieval tower defense", type: "iOS App Store + itch.io", url: "https://crowngames92.itch.io/keep-the-crown", notes: "Bundle ID: dev.is-a.he-lives.holdthecrown. SKU: holdthecrown-001. Contains optional ads." },
+      { name: "Green Shore", desc: "1847 Irish emigrant journey", type: "iOS App Store", url: "#", notes: "Bundle ID: dev.is-a.he-lives.greenshore. Art and narration rights confirmed." },
+      { name: "Shardlands Board Game", desc: "Turn-based island strategy", type: "iOS App Store + web", url: "#", notes: "Test account: username ‘test’. Bundle ID: dev.is-a.he-lives.shardlands." },
+      { name: "Fireside Kitchen", desc: "Cooking & meal planning", type: "Web (Tailscale)", url: "https://provisions.tailf81d25.ts.net", notes: "Previously Provisions. Private access." },
+      { name: "Keep Track", desc: "Subscription tracker", type: "Web + iOS", url: "https://keeptrack.davidfegan.com", notes: "Personal data stays on home server." },
+      { name: "Solas", desc: "Solar & heat pump", type: "Web", url: "#", notes: "Home energy monitoring." },
+      { name: "Farmhand", desc: "Farm management", type: "Web", url: "#", notes: "Manual entry first." },
+      { name: "News Desk", desc: "News app", type: "Web", url: "#", notes: "" },
+      { name: "Fastnet Weather", desc: "Local weather", type: "Web", url: "#", notes: "" },
+      { name: "Be Still", desc: "Christian meditation", type: "Web", url: "#", notes: "" },
+      { name: "Insights AI", desc: "Server insights", type: "Web (private)", url: "#", notes: "Watches other apps." },
+      { name: "Worship Music", desc: "Worship app", type: "Web", url: "#", notes: "" },
+      { name: "GiftMind", desc: "Gift ideas", type: "Web + iOS", url: "#", notes: "No user data in App Store build." },
+      { name: "Everyday Budget", desc: "Ledger", type: "Web + iOS", url: "#", notes: "Privacy page live." },
+      { name: "Election Desk", desc: "Election app", type: "Web + iOS", url: "#", notes: "" }
     ];
+
+    async function loadStatus() {
+      try {
+        const res = await fetch("status.json?t=" + Date.now());
+        statusData = await res.json();
+        document.getElementById("lastUpdate").textContent = "Status updated: " + (statusData.updated || "unknown");
+      } catch (e) {
+        document.getElementById("lastUpdate").textContent = "Could not load live status.";
+      }
+      mergeApps();
+      renderTiles();
+    }
+
+    function mergeApps() {
+      apps = baseApps.map(base => {
+        const live = statusData?.apps?.[base.name] || {};
+        return {
+          ...base,
+          status: live.status || "No live status yet.",
+          statusClass: live.statusClass || "status-warn",
+          traffic: live.traffic || "No traffic data yet."
+        };
+      });
+    }
 
     function check() {
       const entered = document.getElementById("pw").value;
       if (entered === PASSWORD) {
         document.getElementById("login").style.display = "none";
         document.getElementById("dashboard").style.display = "block";
-        renderTiles();
+        loadStatus();
       } else {
         document.getElementById("msg").textContent = "Incorrect password.";
       }
@@ -289,7 +183,7 @@
         <div class="section">
           <h3>Traffic & Visitors</h3>
           <p>${app.traffic}</p>
-          <p class="meta">Live visitor analytics and real-time traffic are not available on this static site yet. Connect a service (e.g. Plausible, Google Analytics, or server logs via Insights AI) for real numbers.</p>
+          <p class="meta">For App Store apps: open App Store Connect for downloads and AdMob for ads revenue. For server apps: check Insights AI or p8 logs.</p>
         </div>
 
         ${app.notes ? `<div class="section"><h3>Notes</h3><p>${app.notes}</p></div>` : ""}
