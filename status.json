@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T19:40:00Z",
+  "updated": "2026-12-13T19:40:49Z",
   "apps": {
     "Hold the Crown": {
       "status": "Uploaded to App Store Connect. Check for processing complete.",
@@ -14,25 +14,25 @@
       "lastCheck": "2026-12-13"
     },
     "Shardlands Board Game": {
-      "status": "Uploaded to App Store Connect. Server must stay online for online play.",
+      "status": "Uploaded to App Store Connect. Server online on p8 (checked).",
       "statusClass": "status-good",
       "traffic": "Downloads: App Store Connect. No ads.",
       "lastCheck": "2026-12-13"
     },
     "Fireside Kitchen": {
-      "status": "Tailscale tunnel on p8. Check if reachable.",
-      "statusClass": "status-warn",
+      "status": "Running on p8, reachable through Tailscale Funnel (checked).",
+      "statusClass": "status-good",
       "traffic": "Private / Tailscale only.",
       "lastCheck": "2026-12-13"
     },
     "Keep Track": {
-      "status": "Personal on p8 + online Cloudflare version.",
+      "status": "Personal on p8: running and reachable (checked). Online Cloudflare version not checked from p8.",
       "statusClass": "status-good",
       "traffic": "See Insights AI or server logs.",
       "lastCheck": "2026-12-13"
     },
     "Insights AI": {
-      "status": "Running on p8 (Paul-only).",
+      "status": "Running on p8 (Paul-only, checked).",
       "statusClass": "status-good",
       "traffic": "Internal.",
       "lastCheck": "2026-12-13"
