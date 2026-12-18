@@ -50,6 +50,19 @@
   .status-done { color:var(--green); font-weight:600; }
   .status-error { color:#b91c1c; }
   .hidden { display:none !important; }
+  .ncform { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0; }
+  .ncform input { font-size:16px; padding:11px 12px; border:2px solid var(--line); border-radius:10px; min-width:0; }
+  label.check { display:flex; gap:8px; align-items:center; margin:8px 0; font-size:.95rem; }
+  label.check input { width:18px; height:18px; }
+  .ok { color:var(--green); margin-top:10px; }
+  .ncnote { font-size:.85rem; color:var(--muted); margin-top:6px; }
+  .ncnote.bad { color:#b91c1c; }
+  @media (max-width:560px) { .ncform { grid-template-columns:1fr; } }
+  #login input { width:100%; font-size:16px; padding:12px; margin:6px 0; border:2px solid var(--line); border-radius:10px; }
+  #login button.primary { margin-top:6px; }
+  #login .links { text-align:center; font-size:.92rem; margin:12px 0 0; }
+  #login .links a { color:var(--red); text-decoration:none; }
+  #login .ok { color:var(--green); margin-top:10px; }
   #login input { width:100%; font-size:16px; padding:12px; margin:6px 0 10px; border:2px solid var(--line); border-radius:10px; }
   #login { max-width:380px; margin:40px auto; }
   footer { text-align:center; color:var(--muted); font-size:.85rem; margin-top:20px; }
@@ -64,18 +77,61 @@
 <body>
 <header>
   <h1>⬇ Video Downloader</h1>
-  <button id="logoutBtn" class="hidden">Sign out</button>
+  <div style="display:flex; align-items:center; gap:10px"><span id="whoami" class="hidden" style="font-size:.9rem; opacity:.9"></span><button id="logoutBtn" class="hidden">Sign out</button></div>
 </header>
 <main>
   <div id="login" class="card hidden">
-    <h2 style="margin-top:0">Sign in</h2>
-    <p class="muted">Use your p8 login.</p>
-    <form id="loginForm">
-      <input id="user" autocomplete="username" placeholder="Username" autocapitalize="none">
-      <input id="pass" type="password" autocomplete="current-password" placeholder="Password">
-      <button class="primary" style="width:100%">Sign in</button>
-    </form>
-    <div class="err" id="loginErr"></div>
+    <div id="paneSignin">
+      <h2 style="margin-top:0">Sign in</h2>
+      <form id="loginForm">
+        <input id="user" autocomplete="username" placeholder="Username or email" autocapitalize="none" spellcheck="false">
+        <input id="pass" type="password" autocomplete="current-password" placeholder="Password">
+        <button class="primary" style="width:100%">Sign in</button>
+      </form>
+      <div class="err" id="loginErr"></div>
+      <p class="links"><a href="#" data-pane="signup">Create account</a> · <a href="#" data-pane="forgot">Forgot password?</a></p>
+    </div>
+
+    <div id="paneSignup" class="hidden">
+      <h2 style="margin-top:0">Create account</h2>
+      <form id="signupForm">
+        <input id="suUser" autocomplete="username" placeholder="Username" autocapitalize="none" spellcheck="false">
+        <input id="suEmail" type="email" autocomplete="email" placeholder="Email (for password resets)" autocapitalize="none" spellcheck="false">
+        <input id="suPass" type="password" autocomplete="new-password" placeholder="Password (at least 8 characters)">
+        <input id="suPass2" type="password" autocomplete="new-password" placeholder="Repeat password">
+        <button class="primary" style="width:100%">Create account</button>
+      </form>
+      <div class="err" id="signupErr"></div>
+      <p class="links"><a href="#" data-pane="signin">← Back to sign in</a></p>
+    </div>
+
+    <div id="paneForgot" class="hidden">
+      <h2 style="margin-top:0">Forgot password</h2>
+      <p class="muted">Enter your username or email and we'll email you a reset code and link.</p>
+      <form id="forgotForm">
+        <input id="fgLogin" autocomplete="username" placeholder="Username or email" autocapitalize="none" spellcheck="false">
+        <button class="primary" style="width:100%">Send reset email</button>
+      </form>
+      <div class="err" id="forgotErr"></div>
+      <p class="ok hidden" id="forgotOk"></p>
+      <p class="links"><a href="#" data-pane="reset">I have a reset code</a> · <a href="#" data-pane="signin">← Back to sign in</a></p>
+    </div>
+
+    <div id="paneReset" class="hidden">
+      <h2 style="margin-top:0">Set a new password</h2>
+      <form id="resetForm">
+        <div id="resetCodeFields">
+          <input id="rsLogin" autocomplete="username" placeholder="Username or email" autocapitalize="none" spellcheck="false">
+          <input id="rsCode" placeholder="Reset code from the email" autocapitalize="characters" autocomplete="one-time-code" spellcheck="false">
+        </div>
+        <p class="muted hidden" id="resetLinkNote">You're using a reset link from your email.</p>
+        <input id="rsPass" type="password" autocomplete="new-password" placeholder="New password (at least 8 characters)">
+        <input id="rsPass2" type="password" autocomplete="new-password" placeholder="Repeat new password">
+        <button class="primary" style="width:100%">Save new password</button>
+      </form>
+      <div class="err" id="resetErr"></div>
+      <p class="links"><a href="#" data-pane="signin">← Back to sign in</a></p>
+    </div>
     <p class="muted" id="directLink" style="margin-bottom:0"></p>
   </div>
 
@@ -107,6 +163,34 @@
         <table><thead><tr><th>Quality</th><th>Size (approx.)</th><th>Format</th><th class="act"></th></tr></thead><tbody id="audioRows"></tbody></table>
       </div>
       <p class="muted" style="margin-bottom:0">Downloads run on your home server. You can close this page and come back later; finished files appear below.</p>
+    </div>
+
+    <div class="card" id="ncCard">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap;">
+        <h2 style="margin:0; font-size:1.15rem">Nextcloud</h2>
+        <span class="muted" id="ncState"></span>
+      </div>
+      <div id="ncAdmin" class="hidden">
+        <p class="muted">Save finished downloads into your Nextcloud folder <b>Video Downloads</b>.</p>
+        <label class="check"><input type="checkbox" id="ncAdminAuto"> Automatically save every finished download to my Nextcloud</label>
+      </div>
+      <div id="ncUser" class="hidden">
+        <p class="muted">Optional: connect <b>your own</b> Nextcloud so finished downloads can be saved there. Use an app password (Nextcloud → Personal settings → Security → App passwords), not your main password.</p>
+        <div class="ncform">
+          <input id="ncUrl" type="url" inputmode="url" placeholder="Nextcloud address, e.g. https://cloud.example.com" autocapitalize="none" spellcheck="false">
+          <input id="ncUserName" placeholder="Nextcloud username" autocapitalize="none" spellcheck="false">
+          <input id="ncPass" type="password" autocomplete="new-password" placeholder="Nextcloud app password">
+          <input id="ncFolder" placeholder="Folder (default: Video Downloads)">
+        </div>
+        <label class="check"><input type="checkbox" id="ncUserAuto"> Automatically save every finished download to my Nextcloud</label>
+        <div class="row">
+          <button class="primary" id="ncSaveBtn">Save</button>
+          <button class="ghost" id="ncTestBtn">Test connection</button>
+          <button class="danger hidden" id="ncClearBtn">Disconnect</button>
+        </div>
+      </div>
+      <div class="err" id="ncErr"></div>
+      <p class="ok hidden" id="ncOk"></p>
     </div>
 
     <div class="card">
@@ -148,31 +232,93 @@
     return fetch(API + path, { method: opts.method || "GET", headers: h, credentials: CROSS ? "omit" : "same-origin",
       body: opts.body ? JSON.stringify(opts.body) : undefined }).catch(function () { throw new Error(NET_ERR); }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
-        if (r.status === 401 && path !== "/api/login") { showLogin(); throw new Error("Please sign in."); }
+        if (r.status === 401 && ["/api/login", "/api/signup", "/api/forgot", "/api/reset"].indexOf(path) < 0) { showLogin(); throw new Error("Please sign in."); }
         if (!r.ok) throw new Error(d.error || ("Error " + r.status));
         return d;
       });
     });
   }
 
+  var resetToken = null;
+  function showPane(name) {
+    ["signin", "signup", "forgot", "reset"].forEach(function (n) { $("pane" + n.charAt(0).toUpperCase() + n.slice(1)).classList.toggle("hidden", n !== name); });
+  }
   function showLogin() {
-    $("login").classList.remove("hidden"); $("app").classList.add("hidden"); $("logoutBtn").classList.add("hidden");
+    $("login").classList.remove("hidden"); $("app").classList.add("hidden"); $("logoutBtn").classList.add("hidden"); $("whoami").classList.add("hidden");
     stopPoll();
   }
-  function showApp() {
+  function showApp(username) {
     $("login").classList.add("hidden"); $("app").classList.remove("hidden"); $("logoutBtn").classList.remove("hidden");
+    if (username) { $("whoami").textContent = username; $("whoami").classList.remove("hidden"); }
+    $("result").classList.add("hidden"); current = null;
     refreshJobs(); startPoll();
   }
+  function blockedByMixed() { return location.protocol === "https:" && API.indexOf("http:") === 0; }
+  function saveToken(d) {
+    token = d.token;
+    try { localStorage.setItem(TOKEN_KEY, token); } catch (e) {}
+  }
+  document.querySelectorAll("#login a[data-pane]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (a.dataset.pane === "reset") setResetMode(null);
+      showPane(a.dataset.pane);
+    });
+  });
+  function setResetMode(tok) {
+    resetToken = tok;
+    $("resetCodeFields").classList.toggle("hidden", !!tok);
+    $("resetLinkNote").classList.toggle("hidden", !tok);
+    $("resetErr").textContent = "";
+  }
+
+  $("signupForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    $("signupErr").textContent = "";
+    if (blockedByMixed()) { $("signupErr").textContent = NET_ERR; return; }
+    if ($("suPass").value !== $("suPass2").value) { $("signupErr").textContent = "The passwords don't match."; return; }
+    api("/api/signup", { method: "POST", body: { username: $("suUser").value.trim(), email: $("suEmail").value.trim(), password: $("suPass").value } }).then(function (d) {
+      saveToken(d); $("suPass").value = ""; $("suPass2").value = "";
+      showApp(d.username);
+    }).catch(function (err) { $("signupErr").textContent = err.message; });
+  });
+
+  $("forgotForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    $("forgotErr").textContent = ""; $("forgotOk").classList.add("hidden");
+    if (blockedByMixed()) { $("forgotErr").textContent = NET_ERR; return; }
+    var login = $("fgLogin").value.trim();
+    if (!login) { $("forgotErr").textContent = "Enter your username or email."; return; }
+    api("/api/forgot", { method: "POST", body: { login: login } }).then(function (d) {
+      $("forgotOk").textContent = d.message || "If an account matches, we've sent a password reset email.";
+      $("forgotOk").classList.remove("hidden");
+      $("rsLogin").value = login;
+    }).catch(function (err) { $("forgotErr").textContent = err.message; });
+  });
+
+  $("resetForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    $("resetErr").textContent = "";
+    if (blockedByMixed()) { $("resetErr").textContent = NET_ERR; return; }
+    if ($("rsPass").value !== $("rsPass2").value) { $("resetErr").textContent = "The passwords don't match."; return; }
+    var body = { password: $("rsPass").value };
+    if (resetToken) body.token = resetToken; else { body.login = $("rsLogin").value.trim(); body.code = $("rsCode").value.trim(); }
+    api("/api/reset", { method: "POST", body: body }).then(function (d) {
+      saveToken(d); $("rsPass").value = ""; $("rsPass2").value = ""; $("rsCode").value = "";
+      resetToken = null;
+      try { history.replaceState(null, "", location.pathname); } catch (e) {}
+      showApp(d.username);
+    }).catch(function (err) { $("resetErr").textContent = err.message; });
+  });
 
   $("loginForm").addEventListener("submit", function (e) {
     e.preventDefault();
     $("loginErr").textContent = "";
     if (location.protocol === "https:" && API.indexOf("http:") === 0) { $("loginErr").textContent = NET_ERR; return; }
     api("/api/login", { method: "POST", body: { username: $("user").value.trim(), password: $("pass").value } }).then(function (d) {
-      token = d.token;
-      if (CROSS) { try { localStorage.setItem(TOKEN_KEY, token); } catch (e) {} }
+      saveToken(d);
       $("pass").value = "";
-      showApp();
+      showApp(d.username);
     }).catch(function (err) { $("loginErr").textContent = err.message; });
   });
 
@@ -261,7 +407,11 @@
       s += "<div class='row'><span class='status-done'>Ready</span><span class='muted'>" + esc(j.filesize_h || "") +
         (exp ? " · kept until " + exp.toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "") + "</span></div>";
       if (j.note) s += "<div class='muted'>" + esc(j.note) + "</div>";
-      s += "<div class='row'><button class='save' data-act='save'>Save " + esc((j.filename || "").split(".").pop().toUpperCase()) + "</button><button class='ghost' data-act='delete'>Delete</button></div>";
+      s += "<div class='row'><button class='save' data-act='save'>Save to Device / iPhone Files</button>" +
+        (ncInfo && (ncInfo.available || !ncInfo.admin) ? "<button class='primary' data-act='nextcloud'" + (j.nc_status === "saving" ? " disabled" : "") + ">Save to Nextcloud</button>" : "") +
+        "<button class='ghost' data-act='delete'>Delete</button></div>";
+      if (j.nc_status === "saving") s += "<div class='ncnote'>Saving to Nextcloud…</div>";
+      else if (j.nc_message) s += "<div class='ncnote" + (j.nc_status === "error" ? " bad" : "") + "'>" + esc(j.nc_message) + "</div>";
     } else {
       s += "<div class='row'><span class='" + (st === "error" ? "status-error" : "muted") + "' style='flex:1'>" + (st === "cancelled" ? "Cancelled" : "Failed: " + esc(j.error || "")) +
         "</span><button class='ghost' data-act='delete'>Remove</button></div>";
@@ -269,8 +419,11 @@
     return s + "</div>";
   }
 
+  var ncInfo = null;
   function refreshJobs() {
     return api("/api/jobs").then(function (d) {
+      ncInfo = d.nextcloud || null;
+      if (d.user && d.user.username) { $("whoami").textContent = d.user.username; $("whoami").classList.remove("hidden"); }
       $("disk").textContent = "Server free space: " + d.disk.free_h + " of " + d.disk.total_h;
       if (d.keep_hours) $("keepH").textContent = d.keep_hours;
       $("jobs").innerHTML = d.jobs.length ? d.jobs.map(jobHtml).join("") : "<p class='muted'>No downloads yet.</p>";
@@ -284,14 +437,74 @@
     var b = e.target.closest("button[data-act]"); if (!b) return;
     var id = b.closest(".job").dataset.id;
     if (b.dataset.act === "save") return saveFile(id, b);
+    if (b.dataset.act === "nextcloud") {
+      if (ncInfo && !ncInfo.admin && !ncInfo.available) { alert("Add your Nextcloud details in the Nextcloud section first."); $("ncCard").scrollIntoView({ behavior: "smooth" }); return; }
+      b.disabled = true; b.textContent = "Saving…";
+      api("/api/jobs/" + id + "/nextcloud", { method: "POST" }).catch(function (er) { alert(er.message); }).then(refreshJobs);
+      return;
+    }
     if (b.dataset.act === "cancel") { b.disabled = true; api("/api/jobs/" + id + "/cancel", { method: "POST" }).catch(function (er) { alert(er.message); }).then(refreshJobs); }
     if (b.dataset.act === "delete") { if (!confirm("Delete this file from the server?")) return; api("/api/jobs/" + id, { method: "DELETE" }).catch(function (er) { alert(er.message); }).then(refreshJobs); }
   });
 
+  function ncMsg(text, ok) {
+    $("ncErr").textContent = ok ? "" : (text || "");
+    $("ncOk").textContent = ok ? (text || "") : "";
+    $("ncOk").classList.toggle("hidden", !ok);
+  }
+  function loadNc() {
+    return api("/api/nextcloud").then(function (d) {
+      $("ncAdmin").classList.toggle("hidden", !d.admin);
+      $("ncUser").classList.toggle("hidden", !!d.admin);
+      if (d.admin) {
+        $("ncAdminAuto").checked = !!d.auto_save;
+        $("ncState").textContent = d.available ? "Folder: " + d.folder : "Not set up on the server";
+      } else {
+        $("ncState").textContent = d.configured ? "Connected" : "Not connected";
+        $("ncUrl").value = d.url || "";
+        $("ncUserName").value = d.username || "";
+        $("ncFolder").value = d.configured ? (d.folder || "") : "";
+        $("ncUserAuto").checked = !!d.auto_save;
+        $("ncPass").value = "";
+        $("ncPass").placeholder = d.configured ? "App password (leave blank to keep the saved one)" : "Nextcloud app password";
+        $("ncClearBtn").classList.toggle("hidden", !d.configured);
+      }
+    }).catch(function () {});
+  }
+  var _showApp = showApp;
+  showApp = function (u) { _showApp(u); loadNc(); };
+  $("ncAdminAuto").addEventListener("change", function () {
+    api("/api/nextcloud", { method: "POST", body: { auto_save: $("ncAdminAuto").checked } }).then(function () { ncMsg("Saved.", true); refreshJobs(); }).catch(function (e) { ncMsg(e.message); });
+  });
+  function ncBody() {
+    return { url: $("ncUrl").value.trim(), username: $("ncUserName").value.trim(), app_password: $("ncPass").value, folder: $("ncFolder").value.trim(), auto_save: $("ncUserAuto").checked };
+  }
+  $("ncSaveBtn").addEventListener("click", function () {
+    ncMsg("");
+    api("/api/nextcloud", { method: "POST", body: ncBody() }).then(function () { ncMsg("Nextcloud settings saved.", true); loadNc(); refreshJobs(); }).catch(function (e) { ncMsg(e.message); });
+  });
+  $("ncTestBtn").addEventListener("click", function () {
+    ncMsg("");
+    api("/api/nextcloud/test", { method: "POST", body: ncBody() }).then(function (d) { ncMsg(d.message, !!d.ok); }).catch(function (e) { ncMsg(e.message); });
+  });
+  $("ncClearBtn").addEventListener("click", function () {
+    if (!confirm("Disconnect your Nextcloud?")) return;
+    api("/api/nextcloud/clear", { method: "POST", body: {} }).then(function () { ncMsg("Disconnected.", true); loadNc(); refreshJobs(); }).catch(function (e) { ncMsg(e.message); });
+  });
+
   if (CROSS) { var dl = $("directLink"); dl.textContent = "Prefer the direct page? "; var a = document.createElement("a"); a.href = API + "/"; a.textContent = "Open the downloader on p8"; a.target = "_blank"; a.rel = "noopener"; dl.appendChild(a); dl.appendChild(document.createTextNode(" (home Wi-Fi or WireGuard).")); }
   showLogin();
-  if (!CROSS) api("/api/session").then(function (d) { if (d.authed) showApp(); }).catch(function () {});
-  else if (token) showApp();
+  var qReset = null;
+  try { qReset = new URLSearchParams(location.search).get("reset"); } catch (e) {}
+  if (qReset) {
+    setResetMode(qReset);
+    showPane("reset");
+  } else if (!CROSS) {
+    api("/api/session").then(function (d) { if (d.authed) showApp(d.username); }).catch(function () {});
+  } else if (token) {
+    showApp();
+    api("/api/session").then(function (d) { if (d.username) { $("whoami").textContent = d.username; $("whoami").classList.remove("hidden"); } }).catch(function () {});
+  }
 })();
 </script>
 </body>
