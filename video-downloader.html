@@ -208,7 +208,7 @@
 <script>
 (function () {
   "use strict";
-  window.VDL_API = "http://192.168.1.197:8210"; // p8 on the home network (no public HTTPS address yet)
+  window.VDL_API = "https://videodl.tailf81d25.ts.net"; // p8 via Tailscale Funnel (HTTPS)
   // When hosted on another site (GitHub Pages), the page sets window.VDL_API to the p8 backend address.
   var API = (window.VDL_API || "").replace(/\/$/, "");
   var CROSS = !!API;
