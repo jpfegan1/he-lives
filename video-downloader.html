@@ -95,7 +95,8 @@
     <div id="paneSignup" class="hidden">
       <h2 style="margin-top:0">Create account</h2>
       <form id="signupForm">
-        <input id="suUser" autocomplete="username" placeholder="Username" autocapitalize="none" spellcheck="false">
+        <input id="suUser" autocomplete="username" placeholder="Username (or your email)" autocapitalize="none" spellcheck="false">
+        <p class="muted" style="font-size:13px;margin:-4px 0 10px">Pick any username, or just use your email address. You can sign in with either.</p>
         <input id="suEmail" type="email" autocomplete="email" placeholder="Email (for password resets)" autocapitalize="none" spellcheck="false">
         <input id="suPass" type="password" autocomplete="new-password" placeholder="Password (at least 8 characters)">
         <input id="suPass2" type="password" autocomplete="new-password" placeholder="Repeat password">
@@ -219,7 +220,7 @@
   var pollTimer = null;
 
   function $(id) { return document.getElementById(id); }
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&", "<": "<", ">": ">", '"': """, "'": "&#39;" }[c]; }); }
 
   var NET_ERR = CROSS
     ? "Can't reach your home server (p8). If you opened this page from the He Lives site, your browser may be blocking it: open the downloader directly at " + API + "/ instead. Otherwise check you are on your home Wi-Fi (or WireGuard)."
