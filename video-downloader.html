@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#e62117">
+<title>Video Downloader</title>
+<style>
+  :root { --red:#e62117; --red2:#c41b12; --bg:#f4f5f7; --card:#fff; --text:#222; --muted:#6b7280; --line:#e3e5e8; --green:#1f9d55; --blue:#2563eb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background:var(--bg); color:var(--text); -webkit-text-size-adjust:100%; }
+  header { background:var(--red); color:#fff; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 6px rgba(0,0,0,.15); }
+  header h1 { font-size:1.25rem; margin:0; font-weight:700; display:flex; align-items:center; gap:8px; }
+  header button { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.4); }
+  main { max-width: 860px; margin: 0 auto; padding: 18px 14px 60px; }
+  .card { background:var(--card); border-radius:12px; box-shadow:0 1px 4px rgba(0,0,0,.08); padding:16px; margin-bottom:16px; }
+  .search { display:flex; gap:8px; }
+  .search input { flex:1; min-width:0; font-size:16px; padding:13px 14px; border:2px solid var(--line); border-radius:10px; outline:none; }
+  .search input:focus { border-color:var(--red); }
+  button { font: inherit; font-size:15px; padding:10px 16px; border-radius:9px; border:none; cursor:pointer; font-weight:600; }
+  button:disabled { opacity:.55; cursor:default; }
+  .primary { background:var(--red); color:#fff; }
+  .primary:hover:not(:disabled) { background:var(--red2); }
+  .ghost { background:#eef0f3; color:#333; }
+  .danger { background:#fff; color:#b91c1c; border:1px solid #f1b5b5; }
+  .save { background:var(--green); color:#fff; text-decoration:none; display:inline-block; padding:9px 16px; border-radius:9px; font-weight:600; font-size:15px; }
+  .muted { color:var(--muted); font-size:.9rem; }
+  .err { color:#b91c1c; margin-top:10px; min-height:1.2em; }
+  .preview { display:flex; gap:14px; align-items:flex-start; }
+  .preview img { width:200px; max-width:40%; aspect-ratio:16/9; object-fit:cover; border-radius:8px; background:#ddd; }
+  .preview h2 { font-size:1.1rem; margin:0 0 6px; line-height:1.35; word-break:break-word; }
+  .tabs { display:flex; margin-top:16px; border-bottom:2px solid var(--line); }
+  .tab { flex:1; background:none; border-radius:0; color:var(--muted); padding:12px; border-bottom:3px solid transparent; margin-bottom:-2px; font-size:16px; }
+  .tab.active { color:var(--red); border-bottom-color:var(--red); }
+  table { width:100%; border-collapse:collapse; margin-top:6px; }
+  th, td { text-align:left; padding:11px 8px; border-bottom:1px solid var(--line); font-size:15px; }
+  th { color:var(--muted); font-weight:600; font-size:.85rem; }
+  td.act, th.act { text-align:right; }
+  .badge { display:inline-block; font-size:.72rem; padding:2px 6px; border-radius:5px; background:#eef0f3; color:#555; margin-left:6px; vertical-align:middle; }
+  .job { border:1px solid var(--line); border-radius:10px; padding:12px; margin-top:10px; }
+  .job .top { display:flex; gap:10px; align-items:center; }
+  .job img { width:72px; aspect-ratio:16/9; object-fit:cover; border-radius:6px; background:#e5e7eb; flex:none; }
+  .job .t { font-weight:600; word-break:break-word; }
+  .bar { height:9px; background:#e9eaee; border-radius:6px; overflow:hidden; margin:10px 0 6px; }
+  .bar > div { height:100%; background:var(--red); width:0; transition:width .4s; }
+  .bar.proc > div { background:var(--blue); width:100% !important; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity:.45; } }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+  .status-done { color:var(--green); font-weight:600; }
+  .status-error { color:#b91c1c; }
+  .hidden { display:none !important; }
+  #login input { width:100%; font-size:16px; padding:12px; margin:6px 0 10px; border:2px solid var(--line); border-radius:10px; }
+  #login { max-width:380px; margin:40px auto; }
+  footer { text-align:center; color:var(--muted); font-size:.85rem; margin-top:20px; }
+  @media (max-width:560px) {
+    .search { flex-direction:column; }
+    .preview { flex-direction:column; }
+    .preview img { width:100%; max-width:100%; }
+    th:nth-child(3), td:nth-child(3) { display:none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>⬇ Video Downloader</h1>
+  <button id="logoutBtn" class="hidden">Sign out</button>
+</header>
+<main>
+  <div id="login" class="card hidden">
+    <h2 style="margin-top:0">Sign in</h2>
+    <p class="muted">Use your p8 login.</p>
+    <form id="loginForm">
+      <input id="user" autocomplete="username" placeholder="Username" autocapitalize="none">
+      <input id="pass" type="password" autocomplete="current-password" placeholder="Password">
+      <button class="primary" style="width:100%">Sign in</button>
+    </form>
+    <div class="err" id="loginErr"></div>
+    <p class="muted" id="directLink" style="margin-bottom:0"></p>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="card">
+      <form class="search" id="searchForm">
+        <input id="url" type="url" inputmode="url" placeholder="Paste a video link (YouTube or other sites)" autocapitalize="none" autocomplete="off" spellcheck="false">
+        <button class="primary" id="startBtn">Start</button>
+      </form>
+      <div class="err" id="searchErr"></div>
+    </div>
+
+    <div class="card hidden" id="result">
+      <div class="preview">
+        <img id="thumb" alt="">
+        <div>
+          <h2 id="title"></h2>
+          <div class="muted" id="meta"></div>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="mp4">Video (MP4)</button>
+        <button class="tab" data-tab="mp3">Audio (MP3)</button>
+      </div>
+      <div id="tabMp4">
+        <table><thead><tr><th>Quality</th><th>Size</th><th>Format</th><th class="act"></th></tr></thead><tbody id="videoRows"></tbody></table>
+      </div>
+      <div id="tabMp3" class="hidden">
+        <table><thead><tr><th>Quality</th><th>Size (approx.)</th><th>Format</th><th class="act"></th></tr></thead><tbody id="audioRows"></tbody></table>
+      </div>
+      <p class="muted" style="margin-bottom:0">Downloads run on your home server. You can close this page and come back later; finished files appear below.</p>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap;">
+        <h2 style="margin:0; font-size:1.15rem">Downloads / Ready Files</h2>
+        <span class="muted" id="disk"></span>
+      </div>
+      <div id="jobs"><p class="muted">No downloads yet.</p></div>
+      <p class="muted" style="margin-bottom:0">Finished files are kept for <span id="keepH">24</span> hours, then deleted automatically.</p>
+    </div>
+  </div>
+  <footer>Personal use only. Please respect copyright and each site's terms.</footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  window.VDL_API = "http://192.168.1.197:8210"; // p8 on the home network (no public HTTPS address yet)
+  // When hosted on another site (GitHub Pages), the page sets window.VDL_API to the p8 backend address.
+  var API = (window.VDL_API || "").replace(/\/$/, "");
+  var CROSS = !!API;
+  var TOKEN_KEY = "vdl_token";
+  var token = null;
+  try { token = localStorage.getItem(TOKEN_KEY); } catch (e) {}
+  var current = null;
+  var pollTimer = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  var NET_ERR = CROSS
+    ? "Can't reach your home server (p8). If you opened this page from the He Lives site, your browser may be blocking it: open the downloader directly at " + API + "/ instead. Otherwise check you are on your home Wi-Fi (or WireGuard)."
+    : "Can't reach the server. Check your connection and try again.";
+  function api(path, opts) {
+    opts = opts || {};
+    var h = opts.headers || {};
+    if (opts.body) h["Content-Type"] = "application/json";
+    if (CROSS && token) h["Authorization"] = "Bearer " + token;
+    return fetch(API + path, { method: opts.method || "GET", headers: h, credentials: CROSS ? "omit" : "same-origin",
+      body: opts.body ? JSON.stringify(opts.body) : undefined }).catch(function () { throw new Error(NET_ERR); }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.status === 401 && path !== "/api/login") { showLogin(); throw new Error("Please sign in."); }
+        if (!r.ok) throw new Error(d.error || ("Error " + r.status));
+        return d;
+      });
+    });
+  }
+
+  function showLogin() {
+    $("login").classList.remove("hidden"); $("app").classList.add("hidden"); $("logoutBtn").classList.add("hidden");
+    stopPoll();
+  }
+  function showApp() {
+    $("login").classList.add("hidden"); $("app").classList.remove("hidden"); $("logoutBtn").classList.remove("hidden");
+    refreshJobs(); startPoll();
+  }
+
+  $("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    $("loginErr").textContent = "";
+    if (location.protocol === "https:" && API.indexOf("http:") === 0) { $("loginErr").textContent = NET_ERR; return; }
+    api("/api/login", { method: "POST", body: { username: $("user").value.trim(), password: $("pass").value } }).then(function (d) {
+      token = d.token;
+      if (CROSS) { try { localStorage.setItem(TOKEN_KEY, token); } catch (e) {} }
+      $("pass").value = "";
+      showApp();
+    }).catch(function (err) { $("loginErr").textContent = err.message; });
+  });
+
+  $("logoutBtn").addEventListener("click", function () {
+    api("/api/logout", { method: "POST" }).catch(function () {}).then(function () {
+      token = null; try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+      showLogin();
+    });
+  });
+
+  function fmtEta(s) { if (s == null) return ""; s = Math.round(s); var m = Math.floor(s / 60), h = Math.floor(m / 60); m = m % 60; var ss = s % 60;
+    return (h ? h + "h " : "") + (m || h ? m + "m " : "") + ss + "s"; }
+
+  $("searchForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var url = $("url").value.trim();
+    $("searchErr").textContent = "";
+    if (!url) { $("searchErr").textContent = "Paste a link first."; return; }
+    $("startBtn").disabled = true; $("startBtn").textContent = "Loading…";
+    api("/api/info", { method: "POST", body: { url: url } }).then(function (d) {
+      current = d; renderResult(d);
+    }).catch(function (err) { $("searchErr").textContent = err.message; $("result").classList.add("hidden"); })
+      .then(function () { $("startBtn").disabled = false; $("startBtn").textContent = "Start"; });
+  });
+
+  function renderResult(d) {
+    $("result").classList.remove("hidden");
+    $("thumb").src = d.thumbnail || "";
+    $("title").textContent = d.title;
+    $("meta").textContent = [d.uploader, d.duration_h ? "Duration " + d.duration_h : ""].filter(Boolean).join(" · ");
+    var vr = d.video.map(function (v) {
+      return "<tr><td><b>" + esc(v.label) + "</b>" + (v.iphone_ok ? "" : "<span class='badge' title='May not play in every player'>" + esc(v.codec) + "</span>") + "</td><td>" + esc(v.size_h || "—") + "</td><td>MP4</td>" +
+        "<td class='act'><button class='primary' data-kind='mp4' data-q='" + v.height + "'>Download</button></td></tr>";
+    }).join("");
+    $("videoRows").innerHTML = vr || "<tr><td colspan='4' class='muted'>No video formats found.</td></tr>";
+    $("audioRows").innerHTML = d.audio.map(function (a) {
+      return "<tr><td><b>" + esc(a.label) + "</b></td><td>" + esc(a.size_h || "—") + "</td><td>MP3</td>" +
+        "<td class='act'><button class='primary' data-kind='mp3' data-q='" + a.bitrate + "'>Download</button></td></tr>";
+    }).join("");
+    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  document.querySelectorAll(".tab").forEach(function (t) {
+    t.addEventListener("click", function () {
+      document.querySelectorAll(".tab").forEach(function (x) { x.classList.toggle("active", x === t); });
+      $("tabMp4").classList.toggle("hidden", t.dataset.tab !== "mp4");
+      $("tabMp3").classList.toggle("hidden", t.dataset.tab !== "mp3");
+    });
+  });
+
+  $("result").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-kind]");
+    if (!b || !current) return;
+    b.disabled = true;
+    api("/api/jobs", { method: "POST", body: { url: current.url, kind: b.dataset.kind, quality: Number(b.dataset.q), title: current.title } })
+      .then(function () { refreshJobs(); $("jobs").scrollIntoView({ behavior: "smooth", block: "start" }); })
+      .catch(function (err) { alert(err.message); })
+      .then(function () { setTimeout(function () { b.disabled = false; }, 1500); });
+  });
+
+  function saveFile(id, btn) {
+    btn.disabled = true;
+    api("/api/jobs/" + id + "/ticket", { method: "POST" }).then(function (d) {
+      var a = document.createElement("a");
+      a.href = API + d.url;
+      a.setAttribute("download", "");
+      a.rel = "noopener";
+      document.body.appendChild(a); a.click(); a.remove();
+    }).catch(function (err) { alert(err.message); }).then(function () { btn.disabled = false; });
+  }
+
+  function jobHtml(j) {
+    var pct = j.percent != null ? j.percent : 0;
+    var img = j.thumbnail ? "<img src='" + esc(j.thumbnail) + "' alt='' loading='lazy'>" : "<img alt=''>";
+    var s = "<div class='job' data-id='" + esc(j.id) + "'><div class='top'>" + img + "<div style='flex:1;min-width:0'><div class='t'>" + esc(j.title) + "</div>" +
+      "<div class='muted'>" + esc(j.label) + (j.duration_h ? " · " + esc(j.duration_h) : "") + "</div></div></div>";
+    var st = j.status;
+    if (st === "queued" || st === "downloading" || st === "processing") {
+      var proc = st === "processing";
+      s += "<div class='bar" + (proc ? " proc" : "") + "'><div style='width:" + pct + "%'></div></div>";
+      var info = st === "queued" ? "Waiting in queue…" : proc ? esc(j.phase || "Processing…") :
+        "Downloading " + (j.percent != null ? pct.toFixed(1) + "%" : "") + (j.speed ? " · " + esc(j.speed) : "") + (j.eta != null ? " · " + fmtEta(j.eta) + " left" : "");
+      s += "<div class='row'><span class='muted' style='flex:1'>" + info + "</span><button class='danger' data-act='cancel'>Cancel</button></div>";
+    } else if (st === "done") {
+      var exp = j.expires ? new Date(j.expires * 1000) : null;
+      s += "<div class='row'><span class='status-done'>Ready</span><span class='muted'>" + esc(j.filesize_h || "") +
+        (exp ? " · kept until " + exp.toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "") + "</span></div>";
+      if (j.note) s += "<div class='muted'>" + esc(j.note) + "</div>";
+      s += "<div class='row'><button class='save' data-act='save'>Save " + esc((j.filename || "").split(".").pop().toUpperCase()) + "</button><button class='ghost' data-act='delete'>Delete</button></div>";
+    } else {
+      s += "<div class='row'><span class='" + (st === "error" ? "status-error" : "muted") + "' style='flex:1'>" + (st === "cancelled" ? "Cancelled" : "Failed: " + esc(j.error || "")) +
+        "</span><button class='ghost' data-act='delete'>Remove</button></div>";
+    }
+    return s + "</div>";
+  }
+
+  function refreshJobs() {
+    return api("/api/jobs").then(function (d) {
+      $("disk").textContent = "Server free space: " + d.disk.free_h + " of " + d.disk.total_h;
+      if (d.keep_hours) $("keepH").textContent = d.keep_hours;
+      $("jobs").innerHTML = d.jobs.length ? d.jobs.map(jobHtml).join("") : "<p class='muted'>No downloads yet.</p>";
+    }).catch(function () {});
+  }
+  function startPoll() { stopPoll(); pollTimer = setInterval(refreshJobs, 2000); }
+  function stopPoll() { if (pollTimer) clearInterval(pollTimer); pollTimer = null; }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && !$("app").classList.contains("hidden")) refreshJobs(); });
+
+  $("jobs").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-act]"); if (!b) return;
+    var id = b.closest(".job").dataset.id;
+    if (b.dataset.act === "save") return saveFile(id, b);
+    if (b.dataset.act === "cancel") { b.disabled = true; api("/api/jobs/" + id + "/cancel", { method: "POST" }).catch(function (er) { alert(er.message); }).then(refreshJobs); }
+    if (b.dataset.act === "delete") { if (!confirm("Delete this file from the server?")) return; api("/api/jobs/" + id, { method: "DELETE" }).catch(function (er) { alert(er.message); }).then(refreshJobs); }
+  });
+
+  if (CROSS) { var dl = $("directLink"); dl.textContent = "Prefer the direct page? "; var a = document.createElement("a"); a.href = API + "/"; a.textContent = "Open the downloader on p8"; a.target = "_blank"; a.rel = "noopener"; dl.appendChild(a); dl.appendChild(document.createTextNode(" (home Wi-Fi or WireGuard).")); }
+  showLogin();
+  if (!CROSS) api("/api/session").then(function (d) { if (d.authed) showApp(); }).catch(function () {});
+  else if (token) showApp();
+})();
+</script>
+</body>
+</html>
